@@ -5,14 +5,14 @@
 This repository contains the complete collection of Procore Unified ETL (Extract, Transform, Load) services organized into two versions:
 
 - **v1.0/**: Original production implementations (13 services)
-- **v2.0/**: Standardized Lambda implementations with unified template (5 services)
+- **v2.0/**: Standardized Lambda implementations with unified template (16 services)
 
 ## Directory Structure
 
 ```
 procore-unified-etl/
 ├── v1.0/           # Original production ETL services (13 files)
-├── v2.0/           # Standardized Lambda template implementations (5 files)
+├── v2.0/           # Standardized Lambda template implementations (16 files)
 └── README.md       # This documentation
 ```
 
@@ -25,7 +25,7 @@ procore-unified-etl/
 - Complete historical implementation collection
 - All files use hyphenated naming convention for consistency
 
-### V2.0 - Standardized Lambda Template (5 Services)
+### V2.0 - Standardized Lambda Template (16 Services)
 - Unified Lambda implementation (converted from original Glue jobs)
 - Consistent 3008MB memory / 900s timeout configuration
 - Standardized openpyxl layer dependency approach
@@ -53,13 +53,32 @@ procore-unified-etl/
 - `procore-unified-prime-contract-change-orders-etl.py` - Change order processing
 - `procore-unified-prime-contract-invoices-payments-etl.py` - Financial transactions
 
-### V2.0 Services (5 files)
-**Standardized Lambda Implementations:**
-- `procore-unified-meeting-v2-etl.py` - Meeting data (Lambda template)
-- `procore-unified-photo-v2-etl.py` - Photo processing (Lambda template)
-- `procore-unified-specification-v2-etl.py` - Specification management
-- `procore-unified-projects-payments-v2-etl.py` - Project payment processing
-- `procore-unified-projects-owner-invoices-v2-etl.py` - Owner invoice management
+### V2.0 Services (16 files)
+**Standardized Lambda Template Implementations:**
+
+**Core Data Processing:**
+- `procore-unified-budget-v2-etl.py` - Budget data with revision tracking
+- `procore-unified-daily-log-v2-etl.py` - Daily log processing with project percentage
+- `procore-unified-meeting-v2-etl.py` - Meeting data with documentation quality scoring
+- `procore-unified-photo-v2-etl.py` - Photo processing with metadata analysis
+
+**Project Management Services:**
+- `procore-unified-incidents-v2-etl.py` - Incident tracking with risk scoring
+- `procore-unified-inspections-v2-etl.py` - Inspection management with completion status
+- `procore-unified-observations-v2-etl.py` - Observation processing with lead time analysis
+- `procore-unified-punch-items-v2-etl.py` - Punch list management with workflow tracking
+- `procore-unified-rfis-v2-etl.py` - RFI processing with resolution tracking
+- `procore-unified-submittals-v2-etl.py` - Submittal workflow with quality metrics
+
+**Financial & Contract Services:**
+- `procore-unified-prime-contract-v2-etl.py` - Prime contract data unification
+- `procore-unified-prime-contract-change-orders-v2-etl.py` - Change order processing with risk analysis
+- `procore-unified-prime-contract-invoices-payments-v2-etl.py` - Invoice/payment status tracking
+
+**Specification & Project Data:**
+- `procore-unified-specification-v2-etl.py` - Specification section management
+- `procore-unified-projects-payments-v2-etl.py` - Project payment velocity analysis
+- `procore-unified-projects-owner-invoices-v2-etl.py` - Owner invoice processing
 
 ## Architecture Overview
 
@@ -116,5 +135,5 @@ To transfer this repository to another GitHub account:
 ---
 
 **Repository Status**: ✅ Complete collection ready for GitHub transfer  
-**Total Services**: 18 ETL services (13 V1.0 + 5 V2.0)  
+**Total Services**: 29 ETL services (13 V1.0 + 16 V2.0)  
 **Structure**: Clean, organized, and production-ready
