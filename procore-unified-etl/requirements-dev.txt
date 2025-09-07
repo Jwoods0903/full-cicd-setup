@@ -1,0 +1,18 @@
+# Testing Requirements
+pytest==7.4.0
+pytest-cov==4.1.0
+pytest-mock==3.11.1
+unittest-xml-reporting==3.2.0
+
+# Core dependencies (same as Lambda functions)
+pandas==2.0.3
+openpyxl==3.1.2
+boto3==1.26.137
+
+# Development tools
+black==23.7.0
+flake8==6.0.0
+mypy==1.5.1
+
+# AWS CLI for deployment
+awscli==1.29.0
