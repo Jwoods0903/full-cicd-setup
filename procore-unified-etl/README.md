@@ -112,6 +112,117 @@ To transfer this repository to another GitHub account:
    git remote -v
    ```
 
+## CI/CD Pipeline & Development Workflow
+
+### How It Works After Setup
+
+Once you complete the GitHub secrets setup, your development workflow becomes:
+
+```
+1. Edit code in VS Code
+   ↓
+2. Git commit & push to main branch
+   ↓
+3. 🤖 GitHub automatically deploys to DEV environment
+   ↓
+4. Test your changes in dev environment
+   ↓
+5. When ready, manually deploy to PRODUCTION
+```
+
+### Development Environment Structure
+
+**GitHub Repository Structure:**
+```
+procore-unified-etl/
+├── v1.0/                    # Original production code (backup)
+├── v2.0/                    # New standardized code (what you deploy)
+├── .github/workflows/       # CI/CD automation files
+├── tests/                   # Unit testing framework
+├── Deploy-ToDev.ps1         # Manual dev deployment script
+├── Setup-CICD.ps1          # Setup validation and guide
+└── DEV-PIPELINE-GUIDE.md   # Comprehensive dev pipeline documentation
+```
+
+**AWS Lambda Functions:**
+```
+Production Functions:            Dev Functions:
+├── procore-unified-budget-etl   ├── procore-unified-budget-etl-dev
+├── procore-unified-daily-log-etl├── procore-unified-daily-log-etl-dev
+└── ...                          └── ...
+```
+
+**S3 Bucket Structure:**
+```
+Production: procore-construction-data-837107980418 (real customer data)
+Dev:        procore-construction-data-dev-837107980418 (test/sample data)
+```
+
+### Daily Development Workflow
+
+**Making Code Changes:**
+1. Edit files in `v2.0/` directory
+2. Commit changes: `git add . && git commit -m "your changes"`
+3. Push to GitHub: `git push origin main`
+4. GitHub Actions automatically deploys to dev environment
+5. Check deployment status in GitHub → Actions tab
+
+**Testing Your Changes:**
+1. Monitor GitHub Actions for successful dev deployment
+2. Test dev Lambda functions with sample data
+3. Review CloudWatch logs for any issues
+4. Validate output in dev S3 bucket
+
+**Deploying to Production:**
+1. Go to GitHub → Actions → "Deploy to Production"
+2. Click "Run workflow"
+3. Enter services to deploy (or "all")
+4. Type "DEPLOY" to confirm
+5. Approve deployment when prompted
+6. Monitor production deployment completion
+
+### Manual Development Tools
+
+**Quick Dev Deployment:**
+```powershell
+.\Deploy-ToDev.ps1 budget              # Deploy specific service
+.\Deploy-ToDev.ps1 -All                # Deploy all services
+.\Deploy-ToDev.ps1 budget -Test        # Test deployed service
+.\Deploy-ToDev.ps1 budget -Logs        # View service logs
+```
+
+**Environment Validation:**
+```powershell
+.\Setup-CICD.ps1                       # Check setup status
+python validate-dev-environment.py     # Comprehensive validation
+```
+
+**Testing Framework:**
+```powershell
+python -m pytest tests/ -v             # Run unit tests
+python tests/test_etl_services.py      # Run ETL-specific tests
+```
+
+### GitHub Setup Requirements
+
+**Required Secrets:** (Add in GitHub Settings → Secrets → Actions)
+- `AWS_ACCESS_KEY_ID` - Your AWS access key for dev deployments
+- `AWS_SECRET_ACCESS_KEY` - Your AWS secret key for dev deployments  
+- `AWS_ACCESS_KEY_ID_PROD` - Production AWS access key
+- `AWS_SECRET_ACCESS_KEY_PROD` - Production AWS secret key
+
+**Environment Protection:** (GitHub Settings → Environments)
+- Create `production` environment with required reviewers for safety
+
+### Benefits of This Setup
+
+✅ **Automatic dev deployment** - Every code change is immediately testable  
+✅ **Safe production deployment** - Manual approval prevents accidents  
+✅ **Isolated testing** - Dev environment uses sample data  
+✅ **Fast feedback loop** - See results in ~30 seconds  
+✅ **Full audit trail** - Every deployment tracked in GitHub  
+✅ **Easy rollbacks** - Revert commits to undo changes  
+
 ## Development Guidelines
 
 ### For New Services:
