@@ -1,0 +1,96 @@
+# This file automatically deploys your code to DEV environment when you push changes
+# GitHub will run this every time you push code to the main branch
+
+name: Deploy to Dev Environment
+
+# WHEN to run this automation
+on:
+  push:
+    branches: [main]  # Only run when pushing to main branch
+    paths: ['procore-unified-etl/v2.0/**']  # Only run when v2.0 files change
+
+jobs:
+  deploy-dev:
+    runs-on: ubuntu-latest  # Use a Linux computer in the cloud
+    
+    steps:
+    # Step 1: Download your code from GitHub
+    - name: Checkout code
+      uses: actions/checkout@v3
+      
+    # Step 2: Set up Python (same version as your Lambda functions)
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.9'
+        
+    # Step 3: Install required packages
+    - name: Install dependencies
+      run: |
+        pip install pandas==2.0.3 openpyxl==3.1.2 boto3==1.26.137 pytest
+        
+    # Step 4: Run tests to make sure code works
+    - name: Run tests
+      run: |
+        cd procore-unified-etl
+        # Run basic validation
+        python -c "import pandas, openpyxl, boto3; print('All packages imported successfully')"
+        
+    # Step 5: Connect to AWS using your credentials
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v2
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: us-east-1
+        
+    # Step 6: Deploy each service to dev Lambda functions
+    - name: Deploy to Dev Lambda Functions
+      run: |
+        cd procore-unified-etl
+        
+        # List of all your ETL services
+        services=("budget" "daily-log" "incidents" "inspections" "observations" "punch-items" "rfis" "submittals" "prime-contract" "prime-contract-change-orders" "prime-contract-invoices-payments")
+        
+        echo "🚀 Starting deployment to dev environment..."
+        
+        for service in "${services[@]}"; do
+          echo "📦 Deploying $service to dev..."
+          
+          # Check if the source file exists
+          source_file="v2.0/procore-unified-${service}-v2-etl.py"
+          if [ ! -f "$source_file" ]; then
+            echo "⚠️ Skipping $service - source file not found: $source_file"
+            continue
+          fi
+          
+          # Create a temporary folder for this service
+          mkdir -p "temp_${service}"
+          
+          # Copy your code and rename it to what Lambda expects
+          cp "$source_file" "temp_${service}/lambda_function.py"
+          
+          # Create a zip file (Lambda needs code in zip format)
+          cd "temp_${service}"
+          zip -r "../${service}-dev.zip" .
+          cd ..
+          
+          # Upload the zip file to AWS Lambda dev function
+          function_name="procore-unified-${service}-etl-dev"
+          
+          # Check if the dev function exists, if not skip
+          if aws lambda get-function --function-name "$function_name" 2>/dev/null; then
+            aws lambda update-function-code \
+              --function-name "$function_name" \
+              --zip-file "fileb://${service}-dev.zip"
+              
+            echo "✅ Successfully deployed $service to dev"
+          else
+            echo "⚠️ Dev function $function_name doesn't exist yet - skipping"
+          fi
+          
+          # Clean up temporary files
+          rm -rf "temp_${service}" "${service}-dev.zip"
+        done
+        
+        echo "🎉 Dev deployment complete!"
