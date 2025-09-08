@@ -44,7 +44,7 @@ function Deploy-Service {
     param([string]$Service)
     
     $FunctionName = "procore-unified-$Service-etl-dev"
-    $SourceFile = "procore-unified-etl\v2.0\procore-unified-$Service-v2-etl.py"
+    $SourceFile = "v2.0\procore-unified-$Service-v2-etl.py"
     
     Write-Host "📦 Deploying $Service..." -ForegroundColor Yellow
     
@@ -185,7 +185,7 @@ function Show-Logs {
     $FunctionName = "procore-unified-$Service-etl-dev"
     $LogGroup = "/aws/lambda/$FunctionName"
     
-    Write-Host "📋 Recent logs for $Service:" -ForegroundColor Blue
+    Write-Host "📋 Recent logs for ${Service}:" -ForegroundColor Blue
     
     # Get the latest log stream
     $LogStream = aws logs describe-log-streams `

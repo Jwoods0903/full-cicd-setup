@@ -1,0 +1,25 @@
+# AWS CLI Commands to Set Up Dev Environment
+
+# 1. Create dev S3 bucket
+aws s3 mb s3://procore-construction-data-dev-837107980418
+
+# 2. Copy sample data (replace with your actual files)
+aws s3 cp s3://procore-construction-data-837107980418/customers/ s3://procore-construction-data-dev-837107980418/customers/ --recursive
+
+# 3. Create a dev Lambda function (example for budget service)
+aws lambda create-function \
+    --function-name procore-unified-budget-etl-dev \
+    --runtime python3.9 \
+    --role arn:aws:iam::837107980418:role/lambda-execution-role \
+    --handler lambda_function.lambda_handler \
+    --zip-file fileb://dummy.zip \
+    --memory-size 3008 \
+    --timeout 900 \
+    --environment Variables='{\"ENVIRONMENT\":\"dev\",\"S3_BUCKET\":\"procore-construction-data-dev-837107980418\",\"LOG_LEVEL\":\"DEBUG\"}'
+
+# 4. Update function code (after creating it)
+aws lambda update-function-code \
+    --function-name procore-unified-budget-etl-dev \
+    --zip-file fileb://budget-deployment.zip
+
+# Note: You'll need to create these functions for each service you want to test
